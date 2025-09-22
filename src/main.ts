@@ -2,7 +2,7 @@ import { createApp } from "vue";
 import App from "~/App.vue";
 
 // @ts-ignore
-import Base from "~/components/layout/Base.vue";
+// import Base from "~/components/layout/Base.vue";
 // @ts-ignore
 import { initRouter } from "~/router";
 // @ts-ignore
@@ -47,5 +47,5 @@ app.config.globalProperties.$modal = {
 };
 
 // eslint-disable-next-line vue/multi-word-component-names
-app.component("BaseComponent", Base);
+// app.component("BaseComponent", Base);
 app.mount("#app");

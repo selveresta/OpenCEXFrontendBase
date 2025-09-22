@@ -299,21 +299,20 @@ export default {
       }
     },
     pairPrecisions() {
-      if (this.currentPrecisions) {
-        const pairData =
-          this.currentPrecisions[
-            `${this.currentPair[0]}-${this.currentPair[1]}`
-          ];
-        if (!this.savedPrecision && pairData && pairData.default) {
+      if (this.currentPrecisions && this.currentPair) {
+        const pair = `${this.currentPair[0]}-${this.currentPair[1]}`;
+        const pairData = this.currentPrecisions[pair];
+        if (!this.savedPrecision && pairData?.default != null) {
           this.savedPrecision = pairData.default;
-          this.sendPairToWS();
+          this.sendPairToWS(pairData.default);
         }
       }
     },
     currentPrecisions(data) {
       if (data && this.currentPair) {
-        const pairData = data[`${this.currentPair[0]}-${this.currentPair[1]}`];
-        this.sendPairToWS(pairData.default);
+        const pair = `${this.currentPair[0]}-${this.currentPair[1]}`;
+        const d = data[pair]?.default;
+        if (d != null) this.sendPairToWS(d);
       }
     },
   },
@@ -536,23 +535,12 @@ export default {
       this.sendSocketMessage("token", {}, false, true);
     },
     sendPairToWS(precision) {
-      let params = {};
-      if (precision) {
-        params = {
-          precision: this.savedPrecision,
-        };
-      } else {
-        if (this.currentPrecisions) {
-          const pair = `${this.currentPair[0]}-${this.currentPair[1]}`;
-          if (this.currentPrecisions[pair].default) {
-            params = {
-              precision: this.currentPrecisions[pair].default,
-            };
-          }
-        }
-      }
-      if (params.precision) {
-        this.sendSocketMessage("add_stack", params, true, false);
+      const pair = `${this.currentPair[0]}-${this.currentPair[1]}`;
+      const storeDefault = this.currentPrecisions?.[pair]?.default;
+      const prec = precision ?? this.savedPrecision ?? storeDefault;
+
+      if (prec != null) {
+        this.sendSocketMessage("add_stack", { precision: prec }, true, false);
       }
     },
     getTradesHistory() {
